@@ -10,6 +10,14 @@ Delegate reads the conversation history from all other installed AIs, lets you p
 - Claude Code (`claude`)
 - GitHub Copilot CLI (`copilot`)
 
+## Platform support
+
+| Platform | Status |
+|----------|--------|
+| Windows | Fully supported |
+| Linux | Limited — conversation transfer is partially working; some session formats may not be detected correctly |
+| macOS | Limited — same caveats as Linux |
+
 ## Install
 
 Clone or download this repo, then run the setup script for your platform from the repo root:
@@ -38,7 +46,7 @@ delegate
 
 ```
 Detecting installed AIs...
-+-------------- delegate ---------------+
++-------------- Delegate ---------------+
 | Claude Code (ok)   GitHub Copilot (ok) |
 +----------------------------------------+
 
