@@ -66,7 +66,7 @@ def _select(prompt: str, choices: list, values: list) -> Optional[object]:
 
 def print_header(available: List[AIProvider]) -> None:
     parts = "   ".join(f"[green]{p.name} (ok)[/green]" for p in available)
-    console.print(Panel(Text.from_markup(parts), title="[bold]delegate[/bold]", expand=False))
+    console.print(Panel(Text.from_markup(parts), title="[bold]Delegate[/bold]", expand=False))
 
 
 def select_destination(available: List[AIProvider]) -> Optional[AIProvider]:
