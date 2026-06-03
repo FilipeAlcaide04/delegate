@@ -30,27 +30,23 @@ def _extract_text(content) -> str:
     return ""
 
 
-def _claude_version() -> str:
-    try:
-        r = subprocess.run(["claude", "--version"], capture_output=True, text=True, timeout=5)
-        parts = r.stdout.strip().split()
-        return parts[0] if parts else "2.1.159"
-    except Exception:
-        return "2.1.159"
-
-
 class ClaudeProvider(AIProvider):
     name = "Claude Code"
 
     def __init__(self):
         self.projects_dir = Path.home() / ".claude" / "projects"
+        self._exe = self._find("claude")
 
     def is_installed(self) -> bool:
+        return self._exe is not None
+
+    def _claude_version(self) -> str:
         try:
-            r = subprocess.run(["claude", "--version"], capture_output=True, timeout=5)
-            return r.returncode == 0
-        except (FileNotFoundError, subprocess.TimeoutExpired):
-            return False
+            r = subprocess.run([self._exe, "--version"], capture_output=True, text=True, timeout=5)
+            parts = r.stdout.strip().split()
+            return parts[0] if parts else "2.1.159"
+        except Exception:
+            return "2.1.159"
 
     def list_conversations(self) -> List[Conversation]:
         convs = []
@@ -121,7 +117,7 @@ class ClaudeProvider(AIProvider):
 
         session_id = str(uuid.uuid4())
         conv_file = project_dir / f"{session_id}.jsonl"
-        version = _claude_version()
+        version = self._claude_version()
         parent_uuid = None
         first_user_uuid = None
 
@@ -217,5 +213,5 @@ class ClaudeProvider(AIProvider):
             for ev, _, _ in events:
                 f.write(json.dumps(ev) + "\n")
 
-        result = subprocess.run(["claude", "--resume", session_id], cwd=cwd)
+        result = subprocess.run([self._exe, "--resume", session_id], cwd=cwd)
         sys.exit(result.returncode)

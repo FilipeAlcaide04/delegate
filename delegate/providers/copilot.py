@@ -15,30 +15,26 @@ def _now() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-def _copilot_version() -> str:
-    try:
-        r = subprocess.run(["copilot", "--version"], capture_output=True, text=True, timeout=5)
-        # "GitHub Copilot CLI 1.0.59." → "1.0.59"
-        for part in r.stdout.strip().split():
-            if part[0].isdigit():
-                return part.rstrip(".")
-    except Exception:
-        pass
-    return "1.0.0"
-
-
 class CopilotProvider(AIProvider):
     name = "GitHub Copilot"
 
     def __init__(self):
         self.sessions_dir = Path.home() / ".copilot" / "session-state"
+        self._exe = self._find("copilot")
 
     def is_installed(self) -> bool:
+        return self._exe is not None
+
+    def _copilot_version(self) -> str:
         try:
-            r = subprocess.run(["copilot", "--version"], capture_output=True, timeout=5)
-            return r.returncode == 0
-        except (FileNotFoundError, subprocess.TimeoutExpired):
-            return False
+            r = subprocess.run([self._exe, "--version"], capture_output=True, text=True, timeout=5)
+            # "GitHub Copilot CLI 1.0.59." → "1.0.59"
+            for part in r.stdout.strip().split():
+                if part[0].isdigit():
+                    return part.rstrip(".")
+        except Exception:
+            pass
+        return "1.0.0"
 
     def list_conversations(self) -> List[Conversation]:
         convs = []
@@ -126,7 +122,7 @@ class CopilotProvider(AIProvider):
 
         cwd = conv.cwd if conv.cwd and Path(conv.cwd).exists() else str(Path.home())
         now = _now()
-        version = _copilot_version()
+        version = self._copilot_version()
 
         workspace = {
             "id": session_id,
@@ -196,5 +192,5 @@ class CopilotProvider(AIProvider):
                 f.write(json.dumps(ev) + "\n")
                 parent_id = ev_id
 
-        result = subprocess.run(["copilot", f"--resume={session_id}"])
+        result = subprocess.run([self._exe, f"--resume={session_id}"])
         sys.exit(result.returncode)
