@@ -2,6 +2,9 @@
 
 Transfer a conversation session from one AI CLI to another — natively, using each tool's own resume mechanism.
 
+<img width="959" height="572" alt="image" src="https://github.com/user-attachments/assets/11db915f-22ad-4f95-bb4e-e8f0d526229d" />
+
+
 ## How it works
 
 Delegate reads the conversation history from all other installed AIs, lets you pick one, and writes it in the destination AI's native session format, then launches the destination with `--resume`. The destination AI opens as if the conversation happened there from the start.
